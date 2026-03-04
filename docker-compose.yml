@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ml_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  api:
+    build: .
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: ml_db
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "
+      python train.py &&
+      pytest test &&
+      uvicorn main:app --host 0.0.0.0 --port 8000
+      "
+
+volumes:
+  mysql_data:
